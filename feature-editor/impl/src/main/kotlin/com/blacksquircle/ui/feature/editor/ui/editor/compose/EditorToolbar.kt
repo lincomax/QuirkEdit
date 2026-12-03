@@ -88,7 +88,9 @@ internal fun EditorToolbar(
     }
 
     Toolbar(
-        title = currentDocument?.document?.displayName,
+        title = currentDocument?.document?.let { document ->
+            if (document.modified) "*${document.displayName}" else document.displayName
+        },
         subtitle = currentDocument?.document?.let { document ->
             if (settings.shortenPaths) {
                 document.shortPath(settings.hiddenPathPrefix)
