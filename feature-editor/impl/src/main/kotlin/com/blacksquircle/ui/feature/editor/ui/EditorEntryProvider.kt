@@ -51,8 +51,8 @@ internal class EditorEntryProvider : EntryProvider {
         entry<InsertColorRoute>(metadata = DialogSceneStrategy.dialog()) {
             InsertColorScreen()
         }
-        entry<ConfirmExitRoute>(metadata = DialogSceneStrategy.dialog()) {
-            ConfirmExitScreen()
+        entry<ConfirmExitRoute>(metadata = DialogSceneStrategy.dialog()) { navArgs ->
+            ConfirmExitScreen(navArgs)
         }
     }
 }

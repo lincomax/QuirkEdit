@@ -121,11 +121,25 @@ internal class EditorViewModel @Inject constructor(
         loadDocuments()
     }
 
+    private var lastBackPressed = 0L
+
     fun onBackClicked() {
         viewModelScope.launch {
             when {
+                /** No files open: press back twice instead of the dialog */
+                settingsManager.confirmExit && documents.isEmpty() -> {
+                    val now = System.currentTimeMillis()
+                    if (now - lastBackPressed < BACK_EXIT_WINDOW) {
+                        _viewEvent.send(EditorViewEvent.Finish)
+                    } else {
+                        lastBackPressed = now
+                        val message = stringProvider.getString(R.string.editor_press_back_again)
+                        _viewEvent.send(ViewEvent.Toast(message))
+                    }
+                }
+
                 settingsManager.confirmExit -> {
-                    navigator.navigate(ConfirmExitRoute)
+                    navigator.navigate(ConfirmExitRoute(multipleFiles = documents.size > 1))
                 }
 
                 navigator.backStack.size == 1 -> {
@@ -135,6 +149,34 @@ internal class EditorViewModel @Inject constructor(
                 else -> {
                     navigator.goBack()
                 }
+            }
+        }
+    }
+
+    /** Untitled tabs still waiting for Save As before exit, or null when not exiting */
+    private var exitSaveQueue: ArrayDeque<String>? = null
+
+    /** Saves every changed file, asks Save As for each changed untitled tab, then exits */
+    fun onSaveAllAndExit() {
+        viewModelScope.launch {
+            try {
+                for (state in documents) {
+                    val document = state.document
+                    if (!document.modified || document.isUntitled) continue
+                    val content = state.content ?: documentRepository.loadDocument(document)
+                    documentRepository.saveDocument(document.copy(modified = false), content)
+                }
+                exitSaveQueue = ArrayDeque(
+                    documents
+                        .filter { it.document.isUntitled && it.document.modified }
+                        .map { it.document.uuid }
+                )
+                nextExitSave()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.e(e, e.message)
+                _viewEvent.send(ViewEvent.Toast(e.message.orEmpty()))
             }
         }
     }
@@ -242,6 +284,29 @@ internal class EditorViewModel @Inject constructor(
         }
     }
 
+    /** Save As was canceled: that tab stays cached, move on */
+    fun onSaveFileCanceled() {
+        viewModelScope.launch { nextExitSave() }
+    }
+
+    private suspend fun nextExitSave() {
+        val queue = exitSaveQueue ?: return
+        val uuid = queue.removeFirstOrNull()
+        if (uuid == null) {
+            exitSaveQueue = null
+            _viewEvent.send(EditorViewEvent.Finish)
+            return
+        }
+        val state = documents.firstOrNull { it.document.uuid == uuid }
+        if (state == null) {
+            nextExitSave()
+            return
+        }
+        loadDocument(state.document, fromUser = true)
+        currentJob?.join()
+        _viewEvent.send(EditorViewEvent.SaveAsFileContract(state.document.displayName + ".txt"))
+    }
+
     fun onSaveFileSelected(fileUri: Uri) {
         viewModelScope.launch {
             try {
@@ -289,6 +354,8 @@ internal class EditorViewModel @Inject constructor(
                 Timber.e(e, e.message)
                 _viewEvent.send(ViewEvent.Toast(e.message.orEmpty()))
             }
+            /** Continue with the next untitled tab when saving everything before exit */
+            nextExitSave()
         }
     }
 
@@ -1643,6 +1710,10 @@ internal class EditorViewModel @Inject constructor(
         tabWidth = settingsManager.tabWidth,
         keybindings = shortcutsInteractor.loadShortcuts(),
     )
+
+    companion object {
+        private const val BACK_EXIT_WINDOW = 2000L
+    }
 
     class Factory : ViewModelProvider.Factory {
 

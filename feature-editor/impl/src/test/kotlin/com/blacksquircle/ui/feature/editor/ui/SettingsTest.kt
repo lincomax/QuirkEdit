@@ -21,6 +21,7 @@ import com.blacksquircle.ui.core.provider.typeface.TypefaceProvider
 import com.blacksquircle.ui.core.settings.SettingsManager
 import com.blacksquircle.ui.feature.editor.api.interactor.EditorInteractor
 import com.blacksquircle.ui.feature.editor.api.navigation.ConfirmExitRoute
+import com.blacksquircle.ui.feature.editor.createDocument
 import com.blacksquircle.ui.feature.editor.domain.interactor.LanguageInteractor
 import com.blacksquircle.ui.feature.editor.domain.repository.DocumentRepository
 import com.blacksquircle.ui.feature.editor.ui.editor.EditorViewModel
@@ -32,6 +33,8 @@ import com.blacksquircle.ui.feature.terminal.api.interactor.TerminalInteractor
 import com.blacksquircle.ui.navigation.api.Navigator
 import com.blacksquircle.ui.test.rule.MainDispatcherRule
 import com.blacksquircle.ui.test.rule.TimberConsoleRule
+import io.github.rosemoe.sora.text.Content
+import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -83,6 +86,10 @@ class SettingsTest {
     @Test
     fun `When back pressed with confirmation enabled Then open confirmation dialog`() = runTest {
         // Given
+        val document = createDocument(uuid = "1", fileName = "first.txt", position = 0)
+        every { settingsManager.selectedUuid } returns document.uuid
+        coEvery { documentRepository.loadDocuments() } returns listOf(document)
+        coEvery { documentRepository.loadDocument(document) } returns mockk<Content>(relaxed = true)
         val viewModel = createViewModel()
         every { settingsManager.confirmExit } returns true
 
@@ -90,7 +97,20 @@ class SettingsTest {
         viewModel.onBackClicked()
 
         // Then
-        verify(exactly = 1) { navigator.navigate(ConfirmExitRoute) }
+        verify(exactly = 1) { navigator.navigate(ConfirmExitRoute(multipleFiles = false)) }
+    }
+
+    @Test
+    fun `When back pressed with no files open Then ask to press back again`() = runTest {
+        // Given
+        val viewModel = createViewModel()
+        every { settingsManager.confirmExit } returns true
+
+        // When
+        viewModel.onBackClicked()
+
+        // Then
+        verify(exactly = 0) { navigator.navigate(any<ConfirmExitRoute>()) }
     }
 
     @Test

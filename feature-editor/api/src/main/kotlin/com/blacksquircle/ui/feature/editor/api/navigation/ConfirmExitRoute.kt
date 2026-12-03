@@ -20,4 +20,5 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 @Serializable
-data object ConfirmExitRoute : NavKey
+/** [multipleFiles] switches the save button to "Save All Now" */
+data class ConfirmExitRoute(val multipleFiles: Boolean = false) : NavKey

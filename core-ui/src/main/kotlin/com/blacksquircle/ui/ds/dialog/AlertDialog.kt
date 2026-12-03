@@ -57,6 +57,8 @@ fun AlertDialog(
     onDismissClicked: () -> Unit = {},
     confirmButtonEnabled: Boolean = true,
     dismissButtonEnabled: Boolean = true,
+    neutralButton: String? = null,
+    onNeutralClicked: () -> Unit = {},
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -73,6 +75,8 @@ fun AlertDialog(
             onDismissClicked = onDismissClicked,
             confirmButtonEnabled = confirmButtonEnabled,
             dismissButtonEnabled = dismissButtonEnabled,
+            neutralButton = neutralButton,
+            onNeutralClicked = onNeutralClicked,
             modifier = modifier,
         )
     }
@@ -91,6 +95,8 @@ fun AlertDialog(
     onDismissClicked: () -> Unit = {},
     confirmButtonEnabled: Boolean = true,
     dismissButtonEnabled: Boolean = true,
+    neutralButton: String? = null,
+    onNeutralClicked: () -> Unit = {},
 ) {
     Surface(
         modifier = modifier,
@@ -139,6 +145,14 @@ fun AlertDialog(
                     .fillMaxWidth()
                     .padding(12.dp)
             ) {
+                /** Optional extra button on the left, e.g. "Save now" */
+                if (neutralButton != null) {
+                    TextButton(
+                        text = neutralButton,
+                        onClick = onNeutralClicked,
+                    )
+                    Spacer(Modifier.weight(1f))
+                }
                 if (dismissButton != null) {
                     TextButton(
                         text = dismissButton,

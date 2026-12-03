@@ -90,6 +90,7 @@ import com.blacksquircle.ui.ds.R as UiR
 internal const val KEY_CLOSE_FILE = "KEY_CLOSE_FILE"
 internal const val KEY_SELECT_LANGUAGE = "KEY_SELECT_LANGUAGE"
 internal const val KEY_GOTO_LINE = "KEY_GOTO_LINE"
+internal const val KEY_SAVE_AND_EXIT = "KEY_SAVE_AND_EXIT"
 internal const val KEY_INSERT_COLOR = "KEY_INSERT_COLOR"
 
 @Composable
@@ -187,7 +188,7 @@ internal fun EditorScreen(
     val saveFileContract = rememberCreateFileContract(MimeType.TEXT) { result ->
         when (result) {
             is ContractResult.Success -> viewModel.onSaveFileSelected(result.uri)
-            is ContractResult.Canceled -> Unit
+            is ContractResult.Canceled -> viewModel.onSaveFileCanceled()
         }
     }
 
@@ -229,6 +230,9 @@ internal fun EditorScreen(
     }
     ResultEffect<String>(KEY_SELECT_LANGUAGE) { language ->
         viewModel.onLanguageChanged(language)
+    }
+    ResultEffect<Unit>(KEY_SAVE_AND_EXIT) {
+        viewModel.onSaveAllAndExit()
     }
     ResultEffect<Int>(KEY_GOTO_LINE) { lineNumber ->
         viewModel.onLineSelected(lineNumber)

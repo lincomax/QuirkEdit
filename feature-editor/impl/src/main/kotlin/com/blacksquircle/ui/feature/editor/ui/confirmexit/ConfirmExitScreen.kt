@@ -26,11 +26,13 @@ import com.blacksquircle.ui.ds.PreviewBackground
 import com.blacksquircle.ui.ds.SquircleTheme
 import com.blacksquircle.ui.ds.dialog.AlertDialog
 import com.blacksquircle.ui.feature.editor.R
+import com.blacksquircle.ui.feature.editor.api.navigation.ConfirmExitRoute
 import com.blacksquircle.ui.feature.editor.internal.EditorComponent
 import com.blacksquircle.ui.ds.R as UiR
 
 @Composable
 internal fun ConfirmExitScreen(
+    navArgs: ConfirmExitRoute,
     viewModel: ConfirmExitViewModel = daggerViewModel { context ->
         val component = EditorComponent.buildOrGet(context)
         ConfirmExitViewModel.Factory().also(component::inject)
@@ -42,14 +44,18 @@ internal fun ConfirmExitScreen(
             viewModel.onExitClicked()
             activity?.finish()
         },
-        onCancelClicked = viewModel::onExitClicked
+        onCancelClicked = viewModel::onExitClicked,
+        onSaveClicked = viewModel::onSaveClicked,
+        multipleFiles = navArgs.multipleFiles,
     )
 }
 
 @Composable
 private fun ConfirmExitScreen(
     onConfirmClicked: () -> Unit = {},
-    onCancelClicked: () -> Unit = {}
+    onCancelClicked: () -> Unit = {},
+    onSaveClicked: () -> Unit = {},
+    multipleFiles: Boolean = false,
 ) {
     AlertDialog(
         title = stringResource(R.string.editor_exit_dialog_title),
@@ -64,6 +70,10 @@ private fun ConfirmExitScreen(
         dismissButton = stringResource(UiR.string.common_no),
         onConfirmClicked = onConfirmClicked,
         onDismissClicked = onCancelClicked,
+        neutralButton = stringResource(
+            if (multipleFiles) R.string.editor_exit_dialog_save_all else R.string.editor_exit_dialog_save
+        ),
+        onNeutralClicked = onSaveClicked,
     )
 }
 

@@ -103,6 +103,9 @@
     <string name="editor_close_tab_dialog_button_close">Close</string>
 
     <string name="editor_exit_dialog_title">Exit</string>
+    <string name="editor_exit_dialog_save">Save Now</string>
+    <string name="editor_exit_dialog_save_all">Save All Now</string>
+    <string name="editor_press_back_again">Press back again to exit</string>
     <string name="editor_exit_dialog_message">Are you sure you want to exit? All changes will be saved into a cache</string>
 
 </resources>

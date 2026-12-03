@@ -18,6 +18,8 @@ package com.blacksquircle.ui.feature.editor.ui.confirmexit
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.blacksquircle.ui.core.effect.ResultEventBus
+import com.blacksquircle.ui.feature.editor.ui.editor.KEY_SAVE_AND_EXIT
 import com.blacksquircle.ui.navigation.api.Navigator
 import javax.inject.Inject
 import javax.inject.Provider
@@ -28,6 +30,11 @@ internal class ConfirmExitViewModel @Inject constructor(
 
     fun onExitClicked() {
         navigator.goBack()
+    }
+
+    fun onSaveClicked() {
+        navigator.goBack()
+        ResultEventBus.sendResult(KEY_SAVE_AND_EXIT, Unit)
     }
 
     class Factory : ViewModelProvider.Factory {
