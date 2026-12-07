@@ -52,7 +52,6 @@
     <string name="editor_toast_file_saved">حفظ</string>
     <string name="editor_toast_git_invalid_credentials">Git يتطلب تهيئة في الإعدادات</string>
     <string name="editor_goto_line_dialog_title">الانتقال إلى السطر…</string>
-    <string name="editor_goto_line_dialog_input_label">السطر:</string>
     <string name="editor_goto_line_dialog_button_go_to">اذهب إلى</string>
     <string name="editor_force_syntax_dialog_title">تسليط الضوء على تركيب الجملة</string>
     <string name="editor_force_syntax_dialog_plain_text">نص عادي</string>

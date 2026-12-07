@@ -16,6 +16,7 @@
 
 package com.blacksquircle.ui.feature.editor.ui.gotoline
 
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.blacksquircle.ui.core.effect.ResultEventBus
@@ -39,8 +41,6 @@ import com.blacksquircle.ui.feature.editor.R
 import com.blacksquircle.ui.feature.editor.api.navigation.GoToLineRoute
 import com.blacksquircle.ui.feature.editor.internal.EditorComponent
 import com.blacksquircle.ui.feature.editor.ui.editor.KEY_GOTO_LINE
-
-private const val DEFAULT_LINE = 0
 
 @Composable
 internal fun GoToLineScreen(
@@ -68,6 +68,10 @@ private fun GotoLineScreen(
 ) {
     val focusRequester = remember { FocusRequester() }
     var lineNumber by rememberSaveable { mutableStateOf("") }
+    val confirm = {
+        val intValue = lineNumber.toIntOrNull() ?: 0
+        onConfirmClicked(intValue - 1)
+    }
 
     AlertDialog(
         title = stringResource(R.string.editor_goto_line_dialog_title),
@@ -75,10 +79,14 @@ private fun GotoLineScreen(
             TextField(
                 inputText = lineNumber,
                 onInputChanged = { lineNumber = it },
-                labelText = stringResource(R.string.editor_goto_line_dialog_input_label),
-                placeholderText = "$DEFAULT_LINE..$lineCount",
+                placeholderText = "1 - $lineCount",
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Go,
+                ),
+                /** Enter goes to the line, same as the Go to button */
+                keyboardActions = KeyboardActions(
+                    onGo = { confirm() },
                 ),
                 modifier = Modifier.focusRequester(focusRequester)
             )
@@ -88,10 +96,7 @@ private fun GotoLineScreen(
         },
         confirmButton = stringResource(R.string.editor_goto_line_dialog_button_go_to),
         dismissButton = stringResource(android.R.string.cancel),
-        onConfirmClicked = {
-            val intValue = lineNumber.toIntOrNull() ?: 0
-            onConfirmClicked(intValue - 1)
-        },
+        onConfirmClicked = confirm,
         onDismissClicked = onCancelClicked,
     )
 }
