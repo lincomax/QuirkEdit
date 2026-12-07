@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -92,11 +93,11 @@ internal fun SearchPanel(
                     onInputChanged = onFindTextChanged,
                     placeholderText = stringResource(R.string.editor_menu_find),
                     keyboardOptions = KeyboardOptions(
-                        imeAction = if (searchState.replaceShown) {
-                            ImeAction.Next
-                        } else {
-                            ImeAction.Unspecified
-                        },
+                        imeAction = ImeAction.Search,
+                    ),
+                    /** Enter jumps to the next match and keeps the keyboard open */
+                    keyboardActions = KeyboardActions(
+                        onSearch = { onNextMatchClicked() },
                     ),
                     endContent = {
                         IconButton(
