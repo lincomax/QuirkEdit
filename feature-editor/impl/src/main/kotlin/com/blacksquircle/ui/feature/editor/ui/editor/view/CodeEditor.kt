@@ -23,6 +23,7 @@ import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import com.blacksquircle.ui.feature.editor.R
+import io.github.rosemoe.sora.event.HandleStateChangeEvent
 import io.github.rosemoe.sora.event.SelectionChangeEvent
 import io.github.rosemoe.sora.lang.styling.Styles
 import io.github.rosemoe.sora.text.Content
@@ -50,6 +51,7 @@ import io.github.rosemoe.sora.widget.CodeEditor as SoraEditor
  * - Enabled sticky text selection
  * - Custom renderer for the current line highlight
  * - Standard floating text selection toolbar
+ * - Selection handle reaches the right edge in word wrap mode
  */
 internal class CodeEditor @JvmOverloads constructor(
     context: Context,
@@ -133,11 +135,20 @@ internal class CodeEditor @JvmOverloads constructor(
             hapticPending = false
             rememberHapticPosition()
         }
+        val shift = handleEdgeShift(event)
+        val dispatched = if (shift != 0f) {
+            MotionEvent.obtain(event).apply { offsetLocation(shift, 0f) }
+        } else {
+            event
+        }
         dispatchingTouch = true
         val handled = try {
-            super.onTouchEvent(event)
+            super.onTouchEvent(dispatched)
         } finally {
             dispatchingTouch = false
+            if (dispatched !== event) {
+                dispatched.recycle()
+            }
         }
         if (hapticPending) {
             hapticPending = false
@@ -148,6 +159,37 @@ internal class CodeEditor @JvmOverloads constructor(
 
     /** Vibrate as the cursor moves while dragging */
     var cursorHaptics: Boolean = true
+
+    /** Extra dp the dragged handle reaches past the right edge in word wrap mode */
+    var handleEdgeReach: Int = 0
+
+    /**
+     * The right handle hangs to the right of the selection, so the selection lands
+     * a handle's width left of the finger and can't reach the last characters of a
+     * row when the finger hits the screen edge. Near the edge, ease that gap away
+     * and past it by [handleEdgeReach], so the edge itself reaches the end of the row.
+     * Only sideways: the row still follows the finger's height.
+     */
+    private fun handleEdgeShift(event: MotionEvent): Float {
+        if (event.actionMasked != MotionEvent.ACTION_MOVE || !isWordwrap) {
+            return 0f
+        }
+        val handleGap = when (eventHandler.touchedHandleType) {
+            HandleStateChangeEvent.HANDLE_TYPE_RIGHT -> {
+                val handleWidth = rightHandleDescriptor.position.width()
+                if (handleWidth > 0f) handleWidth else HANDLE_WIDTH * dpUnit
+            }
+            HandleStateChangeEvent.HANDLE_TYPE_INSERT -> 0f
+            else -> return 0f
+        }
+        val total = handleGap + handleEdgeReach * dpUnit
+        if (total <= 0f || width <= 0) {
+            return 0f
+        }
+        val zone = total * 2f
+        val t = ((event.x - (width - zone)) / zone).coerceIn(0f, 1f)
+        return total * t * t
+    }
 
     /** Current line highlight color; 0 means use the theme's color */
     var highlightColor: Int = 0
@@ -221,5 +263,6 @@ internal class CodeEditor @JvmOverloads constructor(
         private const val DIVIDER_MARGIN_RIGHT = 6
         private const val MAX_HIDDEN_MS = 1000L
         private const val CURSOR_WIDTH = 1.25f
+        private const val HANDLE_WIDTH = 22f
     }
 }

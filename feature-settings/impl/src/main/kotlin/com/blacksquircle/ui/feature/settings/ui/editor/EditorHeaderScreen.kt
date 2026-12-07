@@ -95,6 +95,7 @@ internal fun EditorHeaderScreen(
         onShortenPathsChanged = viewModel::onShortenPathsChanged,
         onHiddenPathPrefixChanged = viewModel::onHiddenPathPrefixChanged,
         onCursorHapticsChanged = viewModel::onCursorHapticsChanged,
+        onHandleEdgeReachChanged = viewModel::onHandleEdgeReachChanged,
         onHighlightColorChanged = viewModel::onHighlightColorChanged,
     )
 
@@ -134,6 +135,7 @@ private fun EditorHeaderScreen(
     onShortenPathsChanged: (Boolean) -> Unit = {},
     onHiddenPathPrefixChanged: (String) -> Unit = {},
     onCursorHapticsChanged: (Boolean) -> Unit = {},
+    onHandleEdgeReachChanged: (Int) -> Unit = {},
     onHighlightColorChanged: (Int) -> Unit = {},
 ) {
     var showColorPicker by remember { mutableStateOf(false) }
@@ -245,6 +247,18 @@ private fun EditorHeaderScreen(
                 subtitle = stringResource(R.string.settings_cursor_haptics_subtitle),
                 checked = viewState.cursorHaptics,
                 onCheckedChange = onCursorHapticsChanged,
+            )
+            SliderPreference(
+                title = stringResource(R.string.settings_handle_edge_reach_title),
+                subtitle = stringResource(R.string.settings_handle_edge_reach_subtitle),
+                enabled = viewState.wordWrap,
+                minValue = 0f,
+                maxValue = 32f,
+                stepCount = 7,
+                currentValue = viewState.handleEdgeReach.toFloat(),
+                onValueChanged = { reach ->
+                    onHandleEdgeReachChanged(reach.toInt())
+                }
             )
             SwitchPreference(
                 title = stringResource(R.string.settings_highlight_delimiters_title),

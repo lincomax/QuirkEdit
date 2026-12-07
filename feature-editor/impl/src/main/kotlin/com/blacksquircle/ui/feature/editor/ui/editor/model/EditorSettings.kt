@@ -45,6 +45,7 @@ internal data class EditorSettings(
         MiniToolbarItems.DEFAULT.filter { it.enabled }.map { it.action },
     val magnifier: Boolean = true,
     val cursorHaptics: Boolean = true,
+    val handleEdgeReach: Int = 0,
     val highlightColor: Int = 0,
     val keyboardPreset: List<Char> = emptyList(),
     val softKeyboard: Boolean = false,

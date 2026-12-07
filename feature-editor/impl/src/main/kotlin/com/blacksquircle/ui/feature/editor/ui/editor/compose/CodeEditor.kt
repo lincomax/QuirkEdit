@@ -120,6 +120,7 @@ internal fun CodeEditor(
             editor.getComponent<Magnifier>().isEnabled = settings.magnifier
             editor.highlightColor = settings.highlightColor
             editor.cursorHaptics = settings.cursorHaptics
+            editor.handleEdgeReach = settings.handleEdgeReach
 
             /** Only rebuild the language when its inputs change */
             val languageKey = listOf(

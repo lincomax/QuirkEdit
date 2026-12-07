@@ -69,6 +69,7 @@ class SettingsManager(private val context: Context) {
         const val KEY_HIDDEN_PATH_PREFIX = "hidden_path_prefix"
         const val KEY_MAGNIFIER = "magnifier"
         const val KEY_CURSOR_HAPTICS = "cursor_haptics"
+        const val KEY_HANDLE_EDGE_REACH = "handle_edge_reach"
         const val KEY_HIGHLIGHT_COLOR = "highlight_color"
         const val KEY_KEYBOARD_PRESET = "keyboard_preset"
         const val KEY_SOFT_KEYBOARD = "soft_keyboard"
@@ -241,6 +242,10 @@ class SettingsManager(private val context: Context) {
     var cursorHaptics: Boolean
         get() = sharedPreferences.getBoolean(KEY_CURSOR_HAPTICS, true)
         set(value) = sharedPreferences.edit().putBoolean(KEY_CURSOR_HAPTICS, value).apply()
+    /** Extra dp the right selection handle reaches past the right edge in word wrap */
+    var handleEdgeReach: Int
+        get() = sharedPreferences.getInt(KEY_HANDLE_EDGE_REACH, 0)
+        set(value) = sharedPreferences.edit().putInt(KEY_HANDLE_EDGE_REACH, value).apply()
 
     var magnifier: Boolean
         get() = sharedPreferences.getBoolean(KEY_MAGNIFIER, true)

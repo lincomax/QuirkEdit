@@ -40,6 +40,7 @@ internal data class EditorHeaderViewState(
     val softKeyboard: Boolean,
     val magnifier: Boolean = true,
     val cursorHaptics: Boolean = true,
+    val handleEdgeReach: Int = 0,
     val highlightColor: Int = 0,
     val miniToolbarItems: List<MiniToolbarItem> = MiniToolbarItems.DEFAULT,
     val shortenPaths: Boolean = false,

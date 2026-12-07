@@ -166,6 +166,11 @@ internal class EditorHeaderViewModel @Inject constructor(
         }
     }
 
+    fun onHandleEdgeReachChanged(handleEdgeReach: Int) {
+        settingsManager.handleEdgeReach = handleEdgeReach
+        _viewState.value = updateViewState()
+    }
+
     fun onShortenPathsChanged(shortenPaths: Boolean) {
         settingsManager.shortenPaths = shortenPaths
         _viewState.value = updateViewState()
@@ -227,6 +232,7 @@ internal class EditorHeaderViewModel @Inject constructor(
             shortenPaths = settingsManager.shortenPaths,
             hiddenPathPrefix = settingsManager.effectiveHiddenPathPrefix,
             cursorHaptics = settingsManager.cursorHaptics,
+            handleEdgeReach = settingsManager.handleEdgeReach,
             highlightColor = settingsManager.highlightColor,
         )
     }

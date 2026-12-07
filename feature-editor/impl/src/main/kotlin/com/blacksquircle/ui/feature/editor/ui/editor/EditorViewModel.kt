@@ -1701,6 +1701,7 @@ internal class EditorViewModel @Inject constructor(
             .map { it.action },
         magnifier = settingsManager.magnifier,
         cursorHaptics = settingsManager.cursorHaptics,
+        handleEdgeReach = settingsManager.handleEdgeReach,
         highlightColor = settingsManager.highlightColor,
         keyboardPreset = settingsManager.keyboardPreset.toMutableList().distinct(),
         softKeyboard = settingsManager.softKeyboard,
