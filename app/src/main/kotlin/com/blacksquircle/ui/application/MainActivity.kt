@@ -23,6 +23,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.ViewModelProvider
 import com.blacksquircle.ui.internal.AppComponent
 import com.blacksquircle.ui.navigation.api.Navigator
 import com.blacksquircle.ui.navigation.api.provider.EntryProvider
@@ -36,6 +37,11 @@ internal class MainActivity : ComponentActivity() {
     @Inject
     lateinit var entryProviders: Set<@JvmSuppressWildcards EntryProvider>
 
+    private val viewModel: MainViewModel by lazy {
+        val factory = MainViewModel.Factory().also(AppComponent.buildOrGet(this)::inject)
+        ViewModelProvider(this, factory)[MainViewModel::class.java]
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         /** Swap straight to the identical in-app loading screen, no fade */
         installSplashScreen().setOnExitAnimationListener { it.remove() }
@@ -46,17 +52,24 @@ internal class MainActivity : ComponentActivity() {
             window.isNavigationBarContrastEnforced = false
         }
         AppComponent.buildOrGet(this).inject(this)
+        /** A restored app already handled the intent that first launched it */
+        if (savedInstanceState == null) {
+            viewModel.onNewIntent(intent)
+        }
         setContent {
             MainScreen(
                 savedInstanceState = savedInstanceState,
                 navigator = navigator,
                 entryProviders = entryProviders,
+                viewModel = viewModel,
             )
         }
     }
 
+    /** Handled here, not in the UI, so it isn't missed while the app restores after being closed in the background */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         this.intent = intent
+        viewModel.onNewIntent(intent)
     }
 }

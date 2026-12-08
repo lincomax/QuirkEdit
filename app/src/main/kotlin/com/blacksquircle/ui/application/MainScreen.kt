@@ -16,7 +16,6 @@
 
 package com.blacksquircle.ui.application
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
@@ -35,7 +34,6 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -43,7 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.core.util.Consumer
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -133,22 +130,10 @@ internal fun MainScreen(
     }
 
     val activity = LocalActivity.current as? ComponentActivity
-    DisposableEffect(Unit) {
-        val consumer = Consumer<Intent> { intent ->
-            viewModel.onNewIntent(intent)
-        }
-        activity?.addOnNewIntentListener(consumer)
-        onDispose {
-            activity?.removeOnNewIntentListener(consumer)
-        }
-    }
 
     val inAppUpdate = rememberInAppUpdate()
     LaunchedEffect(Unit) {
         if (savedInstanceState == null) {
-            activity?.intent?.let { intent ->
-                viewModel.onNewIntent(intent)
-            }
             inAppUpdate.checkForUpdates {
                 viewModel.onUpdateAvailable()
             }
