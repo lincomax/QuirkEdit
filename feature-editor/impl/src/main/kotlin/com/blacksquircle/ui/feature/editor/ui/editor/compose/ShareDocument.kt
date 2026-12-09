@@ -17,41 +17,67 @@ package com.blacksquircle.ui.feature.editor.ui.editor.compose
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.core.content.FileProvider
+import com.blacksquircle.ui.feature.editor.domain.model.DocumentModel
 import com.blacksquircle.ui.feature.editor.ui.editor.model.DocumentState
 import timber.log.Timber
 import java.io.File
 
 private const val MAX_TEXT_EXTRA = 100_000
 
-/** Shares the saved file when possible, otherwise the current text */
+/** Opened files share as files, new tabs that were never saved share as text */
 internal fun Context.shareDocument(state: DocumentState) {
     val document = state.document
     val text = state.content?.toString()
     try {
-        val localFile = File(document.path)
-        val shareSavedFile = document.scheme == "file" && !document.modified && localFile.isFile
         val intent = Intent(Intent.ACTION_SEND).apply {
             putExtra(Intent.EXTRA_SUBJECT, document.displayName)
         }
-        if (shareSavedFile || (text != null && text.length > MAX_TEXT_EXTRA)) {
-            val file = if (shareSavedFile) {
-                localFile
-            } else {
-                File(cacheDir, "share").apply { mkdirs() }
-                    .resolve(document.displayName.ifBlank { "untitled.txt" })
-                    .apply { writeText(text.orEmpty()) }
-            }
+        if (document.isUntitled && text != null && text.length <= MAX_TEXT_EXTRA) {
+            intent.type = "text/plain"
+            intent.putExtra(Intent.EXTRA_TEXT, text)
+        } else {
+            val file = shareFile(document, text) ?: return
             val uri = FileProvider.getUriForFile(this, "$packageName.provider", file)
-            intent.type = contentResolver.getType(uri) ?: "text/plain"
+            val type = contentResolver.getType(uri)
+            /** Unknown extensions come back as binary, but everything here is text */
+            intent.type = if (type == null || type == "application/octet-stream") "text/plain" else type
             intent.putExtra(Intent.EXTRA_STREAM, uri)
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        } else {
-            intent.type = "text/plain"
-            intent.putExtra(Intent.EXTRA_TEXT, text.orEmpty())
         }
         startActivity(Intent.createChooser(intent, document.displayName))
     } catch (e: Exception) {
         Timber.e(e, e.message)
     }
+}
+
+/** The original when it can be sent as it is, otherwise a copy with the same name */
+private fun Context.shareFile(document: DocumentModel, text: String?): File? {
+    val original = File(document.path)
+    if (document.scheme == "file" && original.isFile && (!document.modified || text == null)) {
+        return original
+    }
+
+    /** Only the newest copy is kept */
+    val folder = File(cacheDir, "share").apply {
+        deleteRecursively()
+        mkdirs()
+    }
+    val name = document.displayName.replace('/', '_').ifBlank { "untitled" }
+    val copy = folder.resolve(if (document.isUntitled && '.' !in name) "$name.txt" else name)
+
+    /** Unchanged files keep their exact bytes, otherwise what's on screen is sent */
+    val copied = !document.modified && document.scheme == "content" && try {
+        contentResolver.openInputStream(Uri.parse(document.fileUri))?.use { source ->
+            copy.outputStream().use { source.copyTo(it) }
+        } != null
+    } catch (e: Exception) {
+        Timber.e(e, e.message)
+        false
+    }
+    if (!copied) {
+        copy.writeText(text ?: return null)
+    }
+    return copy
 }
