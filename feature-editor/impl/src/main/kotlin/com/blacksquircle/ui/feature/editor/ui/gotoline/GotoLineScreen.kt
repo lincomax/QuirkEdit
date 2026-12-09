@@ -79,7 +79,7 @@ private fun GotoLineScreen(
             TextField(
                 inputText = lineNumber,
                 onInputChanged = { lineNumber = it },
-                placeholderText = "1 - $lineCount",
+                placeholderText = "$lineCount",
                 keyboardOptions = KeyboardOptions(
                     keyboardType = KeyboardType.Number,
                     imeAction = ImeAction.Go,
