@@ -236,7 +236,7 @@ internal class EditorViewModel @Inject constructor(
 
                 /** Untitled tabs need a location first */
                 if (document.isUntitled) {
-                    _viewEvent.send(EditorViewEvent.SaveAsFileContract(document.displayName + ".txt"))
+                    _viewEvent.send(EditorViewEvent.SaveAsFileContract(untitledFileName(documents[selectedPosition])))
                     return@launch
                 }
 
@@ -276,7 +276,7 @@ internal class EditorViewModel @Inject constructor(
             }
             val document = documents[selectedPosition].document
             val fileName = if (document.isUntitled) {
-                document.displayName + ".txt"
+                untitledFileName(documents[selectedPosition])
             } else {
                 document.displayName
             }
@@ -304,7 +304,18 @@ internal class EditorViewModel @Inject constructor(
         }
         loadDocument(state.document, fromUser = true)
         currentJob?.join()
-        _viewEvent.send(EditorViewEvent.SaveAsFileContract(state.document.displayName + ".txt"))
+        val loaded = documents.firstOrNull { it.document.uuid == uuid } ?: state
+        _viewEvent.send(EditorViewEvent.SaveAsFileContract(untitledFileName(loaded)))
+    }
+
+    /** Name offered when a new tab is saved: .html when it starts with <!DOCTYPE html>, otherwise .txt */
+    private fun untitledFileName(state: DocumentState): String {
+        val start = state.content?.take(256)?.toString().orEmpty()
+            .trimStart { it.isWhitespace() || it == '﻿' }
+        val doctype = "<!DOCTYPE html"
+        val isHtml = start.startsWith(doctype, ignoreCase = true) &&
+            start.getOrNull(doctype.length).let { it == null || it == '>' || it.isWhitespace() }
+        return state.document.displayName + if (isHtml) ".html" else ".txt"
     }
 
     fun onSaveFileSelected(fileUri: Uri) {
