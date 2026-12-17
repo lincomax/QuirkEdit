@@ -190,6 +190,20 @@
       }
     },
     {
+      "name": "Doctype",
+      "scope": "meta.tag.metadata.doctype punctuation.definition.tag,meta.tag.metadata.doctype entity.name.tag",
+      "settings": {
+        "foreground": "#8996A8"
+      }
+    },
+    {
+      "name": "Doctype name",
+      "scope": "meta.tag.metadata.doctype entity.other.attribute-name",
+      "settings": {
+        "foreground": "#E28964"
+      }
+    },
+    {
       "name": "Tag value",
       "scope": "support.constant.property-value,string.quoted.single.tag,string.quoted.double.tag,string.unquoted.tag",
       "settings": {
