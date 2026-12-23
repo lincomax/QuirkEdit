@@ -189,8 +189,8 @@ private fun TerminalScreen(
                     factory = { extraKeysView },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(EXTRA_KEYS_HEIGHT)
                         .navigationBarsPadding()
+                        .height(EXTRA_KEYS_HEIGHT)
                 )
             }
         },
