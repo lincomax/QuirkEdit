@@ -57,14 +57,14 @@ internal fun OtherMenu(
         modifier = modifier,
     ) {
         PopupMenuItem(
-            title = stringResource(R.string.editor_menu_search),
-            iconResId = UiR.drawable.ic_search,
-            onClick = onFindClicked,
-        )
-        PopupMenuItem(
             title = stringResource(R.string.editor_menu_share),
             iconResId = UiR.drawable.ic_share,
             onClick = onShareClicked,
+        )
+        PopupMenuItem(
+            title = stringResource(R.string.editor_menu_search),
+            iconResId = UiR.drawable.ic_search,
+            onClick = onFindClicked,
         )
         PopupMenuItem(
             title = stringResource(R.string.editor_menu_goto_line),
